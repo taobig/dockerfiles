@@ -9,19 +9,22 @@ RUN apt-get -y update
 RUN apt-get install -y wget
 # 16.04 libreadline6-dev
 # 18.04 libreadline-dev  add: libzip-dev
-RUN apt-get install -y build-essential autoconf make automake bison re2c libxml2-dev libssl-dev libfreetype6-dev libcurl4-gnutls-dev libjpeg-dev libpng-dev libreadline-dev  pkg-config libzip-dev
+RUN apt-get install -y build-essential autoconf make automake bison libtool re2c libxml2-dev libssl-dev libfreetype6-dev libcurl4-gnutls-dev libjpeg-dev libpng-dev libreadline-dev  pkg-config libzip-dev
 # for PHP 7.4
 RUN apt-get install -y libsqlite3-dev libonig-dev
 # 20.04 add: libpcre3-dev (for nginx)
 RUN apt-get install -y libpcre3-dev
 
 #http://nginx.org/en/download.html
-ARG NGINX_VERSION=1.30.4
+ARG NGINX_VERSION=1.30.6
 #https://www.php.net/
-ARG PHP_VERSION=8.4.25
+ARG PHP_VERSION=8.4.27
+#https://github.com/php/pie/releases
+ARG PIE_VERSION=1.5.3
 #https://xdebug.org/ 安装xdebug扩展但是默认不开启
 #https://xdebug.org/docs/compat
-ARG XDEBUG_VERSION=3.4.7
+#https://github.com/xdebug/xdebug/releases
+ARG XDEBUG_VERSION=3.5.3
 
 #Add user  && download php and nginx source code
 #    groupadd -r www && \
@@ -126,7 +129,9 @@ RUN sed -i 's/^;date\.timezone[ ]*=[ ]*/date\.timezone = Asia\/Shanghai/' /usr/l
     sed -i 's/^;listen.mode = 0660/listen.mode = 0660/' /usr/local/php/etc/php-fpm.d/www.conf
 #    sed -i 's/^;cgi\.fix_pathinfo[ ]*=[ ]*1/cgi\.fix_pathinfo=0/' /usr/local/php/etc/php.ini
 #    sed -i 's/^;security\.limit_extensions .../default setting is safe/' /usr/local/php/etc/php-fpm.d/www.conf  && \
-RUN pecl install xdebug-${XDEBUG_VERSION}
+RUN wget -c -O /usr/local/bin/pie https://github.com/php/pie/releases/download/${PIE_VERSION}/pie.phar && \
+    chmod +x /usr/local/bin/pie
+RUN pie install --no-cache --skip-enable-extension "xdebug/xdebug:${XDEBUG_VERSION}"
 # 默认不开启扩展，请自行开启：zend_extension=/usr/local/php/lib/php/extensions/no-debug-non-zts-20200930/xdebug.so >> /usr/local/php/etc/php.ini
 RUN echo "#zend_extension=xdebug.so" >> /usr/local/php/etc/php.ini
 
