@@ -9,18 +9,19 @@ RUN apt-get -y update
 RUN apt-get install -y wget
 # 16.04 libreadline6-dev
 # 18.04 libreadline-dev  add: libzip-dev
-RUN apt-get install -y build-essential autoconf make automake bison libtool re2c libxml2-dev libssl-dev libfreetype6-dev libcurl4-gnutls-dev libjpeg-dev libpng-dev libreadline-dev  pkg-config libzip-dev
+# Composer 2.11 在 Ubuntu 22.04 + libcurl-gnutls 7.81 上会误报 curl error 27
+RUN apt-get install -y build-essential autoconf make automake bison libtool re2c libxml2-dev libssl-dev libfreetype6-dev libcurl4-openssl-dev libjpeg-dev libpng-dev libreadline-dev  pkg-config libzip-dev unzip
 # for PHP 7.4
 RUN apt-get install -y libsqlite3-dev libonig-dev
 # 20.04 add: libpcre3-dev (for nginx)
 RUN apt-get install -y libpcre3-dev
 
 #http://nginx.org/en/download.html
-ARG NGINX_VERSION=1.30.6
+ARG NGINX_VERSION=1.30.8
 #https://www.php.net/
-ARG PHP_VERSION=8.4.27
+ARG PHP_VERSION=8.4.28
 #https://github.com/php/pie/releases
-ARG PIE_VERSION=1.5.3
+ARG PIE_VERSION=1.6.1
 #https://xdebug.org/ 安装xdebug扩展但是默认不开启
 #https://xdebug.org/docs/compat
 #https://github.com/xdebug/xdebug/releases
@@ -151,7 +152,7 @@ RUN MULTIARCH="$(dpkg-architecture -qDEB_HOST_MULTIARCH)" && \
         /lib/${MULTIARCH}/libcrypto.so.3 \
         /lib/${MULTIARCH}/libsqlite3.so.0 \
         /lib/${MULTIARCH}/libz.so.1 \
-        /lib/${MULTIARCH}/libcurl-gnutls.so.4 \
+        /lib/${MULTIARCH}/libcurl.so.4 \
         /lib/${MULTIARCH}/libpng16.so.16 \
         /lib/${MULTIARCH}/libjpeg.so.8 \
         /lib/${MULTIARCH}/libfreetype.so.6 \
